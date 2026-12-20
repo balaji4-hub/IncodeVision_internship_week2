@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notes — Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="13" y2="17"></line>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Notes</h1>
+          <span class="brand-subtitle" id="noteCountLabel">Personal workspace</span>
+        </div>
+      </div>
+
+      <div class="search-wrapper" role="search">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search notes by title or content..."
+          aria-label="Search notes"
+          autocomplete="off"
+        />
+        <button type="button" id="clearSearchBtn" class="search-clear hidden" aria-label="Clear search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+        <kbd class="search-kbd" id="searchKbd" aria-hidden="true">/</kbd>
+      </div>
+
+      <button type="button" id="newNoteBtn" class="btn btn-primary btn-new">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>New Note</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="container">
+    <!-- Subtle Status & Filter Bar -->
+    <div class="toolbar" id="toolbar">
+      <div class="stats">
+        <span class="stat-pill" id="totalStat">0 notes</span>
+        <span class="stat-pill stat-pill-pinned hidden" id="pinnedStat">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M16 3H8a1 1 0 0 0-.707 1.707L9 6.414V12l-2.293 2.293A1 1 0 0 0 7.414 16H11v5a1 1 0 1 0 2 0v-5h3.586a1 1 0 0 0 .707-1.707L15 12V6.414l1.707-1.707A1 1 0 0 0 16 3z"></path>
+          </svg>
+          <span id="pinnedStatText">0 pinned</span>
+        </span>
+      </div>
+
+      <div class="color-filters" role="group" aria-label="Filter notes by color">
+        <button type="button" class="filter-chip active" data-filter="all">All</button>
+        <button type="button" class="filter-dot" data-filter="#FEF3C7" style="--dot: #F59E0B" title="Amber" aria-label="Filter Amber notes"></button>
+        <button type="button" class="filter-dot" data-filter="#D1FAE5" style="--dot: #10B981" title="Mint" aria-label="Filter Mint notes"></button>
+        <button type="button" class="filter-dot" data-filter="#E0F2FE" style="--dot: #0EA5E9" title="Sky" aria-label="Filter Sky notes"></button>
+        <button type="button" class="filter-dot" data-filter="#EDE9FE" style="--dot: #8B5CF6" title="Lavender" aria-label="Filter Lavender notes"></button>
+        <button type="button" class="filter-dot" data-filter="#FFE4E6" style="--dot: #F43F5E" title="Rose" aria-label="Filter Rose notes"></button>
+      </div>
+    </div>
+
+    <!-- Loading Skeleton -->
+    <section id="loadingState" class="notes-grid" aria-label="Loading notes">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </section>
+
+    <!-- Error / Offline State -->
+    <section id="errorState" class="empty-state hidden" aria-live="polite">
+      <div class="empty-icon empty-icon-error" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <h2>Could not connect to the Notes API</h2>
+      <p id="errorMessage">Make sure the backend server is running at <code>http://localhost:5000</code> and MongoDB is connected.</p>
+      <button type="button" id="retryBtn" class="btn btn-secondary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        Retry Connection
+      </button>
+    </section>
+
+    <!-- Empty State (No Notes Yet) -->
+    <section id="emptyState" class="empty-state hidden" aria-live="polite">
+      <div class="empty-icon" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        </svg>
+      </div>
+      <h2>Your canvas is empty</h2>
+      <p>Capture quick thoughts, project ideas, or daily reminders. Organize them with colors and pin what matters most.</p>
+      <button type="button" id="emptyNewNoteBtn" class="btn btn-primary">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Create your first note
+      </button>
+    </section>
+
+    <!-- Empty Search / Filter State -->
+    <section id="noResultsState" class="empty-state hidden" aria-live="polite">
+      <div class="empty-icon empty-icon-search" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          <line x1="8" y1="11" x2="14" y2="11"></line>
+        </svg>
+      </div>
+      <h2>No matching notes</h2>
+      <p id="noResultsText">Try adjusting your search query or clearing the active color filter.</p>
+      <button type="button" id="resetFiltersBtn" class="btn btn-secondary">Clear Filters</button>
+    </section>
+
+    <!-- Notes Sections -->
+    <div id="notesWrapper" class="hidden">
+      <section id="pinnedSection" class="notes-section hidden">
+        <div class="section-heading">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M16 3H8a1 1 0 0 0-.707 1.707L9 6.414V12l-2.293 2.293A1 1 0 0 0 7.414 16H11v5a1 1 0 1 0 2 0v-5h3.586a1 1 0 0 0 .707-1.707L15 12V6.414l1.707-1.707A1 1 0 0 0 16 3z"></path>
+          </svg>
+          <span>Pinned</span>
+          <span class="section-count" id="pinnedCount">0</span>
+        </div>
+        <div id="pinnedGrid" class="notes-grid"></div>
+      </section>
+
+      <section id="otherSection" class="notes-section hidden">
+        <div class="section-heading" id="otherHeading">
+          <span>Notes</span>
+          <span class="section-count" id="otherCount">0</span>
+        </div>
+        <div id="otherGrid" class="notes-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Create / Edit Note Modal -->
+  <div id="noteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-accent-bar" id="modalAccentBar"></div>
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">New Note</h2>
+          <p class="modal-subtitle" id="modalSubtitle">Write down something worth keeping.</p>
+        </div>
+        <button type="button" id="closeModalBtn" class="icon-btn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="noteForm" novalidate>
+        <div class="form-group">
+          <label for="noteTitleInput">Title</label>
+          <input
+            type="text"
+            id="noteTitleInput"
+            class="form-control"
+            placeholder="e.g., Sprint meeting takeaways"
+            maxlength="120"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="noteContentInput">Content</label>
+            <span class="char-count" id="charCount">0 chars</span>
+          </div>
+          <textarea
+            id="noteContentInput"
+            class="form-control form-textarea"
+            placeholder="Write your note here..."
+            rows="6"
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-options">
+          <div class="option-block">
+            <span class="option-label">Color Accent</span>
+            <div class="swatch-group" id="colorSwatches" role="radiogroup" aria-label="Note color">
+              <button type="button" class="swatch active" data-color="#FEF3C7" data-name="Amber" style="--swatch-bg: #FEF3C7; --swatch-accent: #F59E0B" role="radio" aria-checked="true" aria-label="Amber" title="Amber"></button>
+              <button type="button" class="swatch" data-color="#D1FAE5" data-name="Mint" style="--swatch-bg: #D1FAE5; --swatch-accent: #10B981" role="radio" aria-checked="false" aria-label="Mint" title="Mint"></button>
+              <button type="button" class="swatch" data-color="#E0F2FE" data-name="Sky" style="--swatch-bg: #E0F2FE; --swatch-accent: #0EA5E9" role="radio" aria-checked="false" aria-label="Sky" title="Sky"></button>
+              <button type="button" class="swatch" data-color="#EDE9FE" data-name="Lavender" style="--swatch-bg: #EDE9FE; --swatch-accent: #8B5CF6" role="radio" aria-checked="false" aria-label="Lavender" title="Lavender"></button>
+              <button type="button" class="swatch" data-color="#FFE4E6" data-name="Rose" style="--swatch-bg: #FFE4E6; --swatch-accent: #F43F5E" role="radio" aria-checked="false" aria-label="Rose" title="Rose"></button>
+            </div>
+          </div>
+
+          <label class="pin-toggle" for="notePinInput">
+            <span class="pin-toggle-text">
+              <span class="option-label">Pin note</span>
+              <span class="option-hint">Keep at the top</span>
+            </span>
+            <input type="checkbox" id="notePinInput" class="toggle-input" />
+            <span class="toggle-track" aria-hidden="true">
+              <span class="toggle-thumb"></span>
+            </span>
+          </label>
+        </div>
+
+        <p id="formError" class="form-error hidden" role="alert"></p>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelModalBtn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" id="saveNoteBtn" class="btn btn-primary">
+            <span class="btn-spinner hidden" id="saveSpinner" aria-hidden="true"></span>
+            <span id="saveBtnText">Create Note</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-card modal-card-sm">
+      <div class="delete-badge" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          <path d="M10 11v6"></path>
+          <path d="M14 11v6"></path>
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+        </svg>
+      </div>
+      <h2 id="deleteModalTitle">Delete this note?</h2>
+      <p class="delete-copy">
+        Are you sure you want to delete <strong id="deleteNoteName">this note</strong>? This action cannot be undone.
+      </p>
+      <div class="modal-footer modal-footer-center">
+        <button type="button" id="cancelDeleteBtn" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger">
+          <span class="btn-spinner hidden" id="deleteSpinner" aria-hidden="true"></span>
+          <span>Delete Note</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
